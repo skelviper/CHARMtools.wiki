@@ -1,33 +1,33 @@
 # CHARMtools Documentation
 
 ## Getting Started
-- [🏠 Home](Home.md)
-- [📦 Installation Guide](Installation-Guide.md)
-- [🚀 Quick Start](Quick-Start.md)
+- [🏠 Home](Home)
+- [📦 Installation Guide](Installation-Guide)
+- [🚀 Quick Start](Quick-Start)
 
 ## Core Components
-- [🧬 Cell3D Objects](Cell3D-Objects.md)
-- [🔧 Utilities](Utilities.md)
-- [🌐 API Documentation](API_DOCUMENTATION.md)
+- [🧬 Cell3D Objects](Cell3D-Objects)
+- [🔧 Utilities](Utilities)
+- [🌐 API Documentation](API_DOCUMENTATION)
 
 ## Data Processing
-- [🧹 Data Preprocessing](Data-Preprocessing.md)
-- [📊 Analysis Tools](Analysis-Tools.md)
-- [📈 Visualization](Visualization.md)
+- [🧹 Data Preprocessing](Data-Preprocessing)
+- [📊 Analysis Tools](Analysis-Tools)
+- [📈 Visualization](Visualization)
 
 ## Interface & Tools
-- [💻 Command Line Interface](Command-Line-Interface.md)
-- [🔧 Troubleshooting](Troubleshooting.md)
+- [💻 Command Line Interface](Command-Line-Interface)
+- [🔧 Troubleshooting](Troubleshooting)
 
 ---
 
 ### Quick Links
-- [Installation](Installation-Guide.md#installation)
-- [Basic Usage](Quick-Start.md#basic-usage)
-- [API Reference](API_DOCUMENTATION.md#api-endpoints)
-- [Examples](Quick-Start.md#examples)
+- [Installation](Installation-Guide#installation)
+- [Basic Usage](Quick-Start#basic-usage)
+- [API Reference](API_DOCUMENTATION#api-endpoints)
+- [Examples](Quick-Start#examples)
 
 ### Support
-- [Common Issues](Troubleshooting.md#common-issues)
-- [Performance Tips](Troubleshooting.md#performance-optimization)
-- [Getting Help](Troubleshooting.md#getting-additional-help)
+- [Common Issues](Troubleshooting#common-issues)
+- [Performance Tips](Troubleshooting#performance-optimization)
+- [Getting Help](Troubleshooting#getting-additional-help)
