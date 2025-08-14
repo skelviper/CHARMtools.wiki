@@ -48,7 +48,9 @@ Cell3D
 ### Basic Creation
 
 ```python
-from charmtools.obj import Cell3D
+import sys
+sys.path.append("/zliu_ssd/CHARM/upload/")
+from CHARMtools.obj import Cell3D
 
 # Create empty Cell3D object
 cell = Cell3D(
