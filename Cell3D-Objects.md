@@ -4,16 +4,16 @@ The Cell3D object is the core data structure in CHARMtools for representing and 
 
 ## 📋 Table of Contents
 
-- [Overview](#overview)
-- [Creating Cell3D Objects](#creating-cell3d-objects)
-- [Data Management](#data-management)
-- [Genomic Features](#genomic-features)
-- [Spatial Analysis](#spatial-analysis)
-- [Structure Analysis](#structure-analysis)
-- [Visualization](#visualization)
-- [Data Export](#data-export)
-- [Advanced Usage](#advanced-usage)
-- [MultiCell3D Objects](#multicell3d-objects)
+- [Overview](##overview)
+- [Creating Cell3D Objects](##creating-cell3d-objects)
+- [Data Management](##data-management)
+- [Genomic Features](##genomic-features)
+- [Spatial Analysis](##spatial-analysis)
+- [Structure Analysis](##structure-analysis)
+- [Visualization](##visualization)
+- [Data Export](##data-export)
+- [Advanced Usage](##advanced-usage)
+- [MultiCell3D Objects](##multicell3d-objects)
 
 ## 🔬 Overview
 
@@ -1048,7 +1048,7 @@ cell.validate_features()
 
 ### Best Practices
 
-1. **Use appropriate resolution** 200kb for chromosomal level analysis, 5kb for detailed studies
+1. **Use appropriate resolution** - 200kb for chromosomal level analysis, 5kb for detailed studies
 2. **Enable disk storage** for large datasets (>100MB)
 3. **Build spatial indices** before repeated spatial queries
 4. **Validate data** after loading and feature addition
