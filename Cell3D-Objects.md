@@ -4,17 +4,18 @@ The Cell3D object is the core data structure in CHARMtools for representing and 
 
 ## 📋 Table of Contents
 
-- [Overview](##overview)
-- [Creating Cell3D Objects](##creating-cell3d-objects)
-- [Data Management](##data-management)
-- [Genomic Features](##genomic-features)
-- [Spatial Analysis](##spatial-analysis)
-- [Structure Analysis](##structure-analysis)
-- [Visualization](##visualization)
-- [Data Export](##data-export)
-- [Advanced Usage](##advanced-usage)
-- [MultiCell3D Objects](##multicell3d-objects)
+- [Overview](#overview)
+- [Creating Cell3D Objects](#creating-cell3d-objects)
+- [Data Management](#data-management)
+- [Genomic Features](#genomic-features)
+- [Spatial Analysis](#spatial-analysis)
+- [Structure Analysis](#structure-analysis)
+- [Visualization](#visualization)
+- [Data Export](#data-export)
+- [Advanced Usage](#advanced-usage)
+- [MultiCell3D Objects](#multicell3d-objects)
 
+<a id="overview"></a>
 ## 🔬 Overview
 
 ### What is a Cell3D Object?
@@ -43,6 +44,7 @@ Cell3D
 └── Cell3DUtils     # Utility functions
 ```
 
+<a id="creating-cell3d-objects"></a>
 ## 🏗️ Creating Cell3D Objects
 
 ### Basic Creation
@@ -114,6 +116,7 @@ cell = Cell3D(
 )
 ```
 
+<a id="data-management"></a>
 ## 💾 Data Management
 
 ### Basic Properties
@@ -204,6 +207,7 @@ print(f"On disk: {cell.on_disk}")
 cell_copy = cell.copy()
 ```
 
+<a id="genomic-features"></a>
 ## 🧬 Genomic Features
 
 ### Adding Features from Files
@@ -290,6 +294,7 @@ enrichment = cell.feature_enrichment_in_clusters(
 )
 ```
 
+<a id="spatial-analysis"></a>
 ## 📍 Spatial Analysis
 
 ### Distance Calculations
@@ -544,6 +549,7 @@ means_me3_rna, stderr_me3_rna = post_process_cor(me3_vs_rna)
 
 ![Accessibility/RNA cross-correlation](figures/spatial_crosscorr_atac_rna_me3_rna_mesc.pdf)
 
+<a id="structure-analysis"></a>
 ## 🏗️ Structure Analysis
 
 ### Basic Structure Parameters
@@ -614,6 +620,7 @@ domains = cell.detect_domains(
 )
 ```
 
+<a id="visualization"></a>
 ## 🎨 Visualization
 
 ### 3D Structure Plots
@@ -777,6 +784,7 @@ fig = cell.plot_contact_probability()
 fig.show()
 ```
 
+<a id="data-export"></a>
 ## 💾 Data Export
 
 ### Structure Export
@@ -844,6 +852,7 @@ if "spatial_clusters" in cell.features:
     cluster_data.to_csv("clusters.csv", index=False)
 ```
 
+<a id="advanced-usage"></a>
 ## 🚀 Advanced Usage
 
 ### Custom Analysis Pipelines
@@ -952,6 +961,7 @@ coords = cell.get_data()[["x", "y", "z"]].values
 fast_distances = fast_custom_metric(coords)
 ```
 
+<a id="multicell3d-objects"></a>
 ## 👥 MultiCell3D Objects
 
 ### Creating MultiCell3D
