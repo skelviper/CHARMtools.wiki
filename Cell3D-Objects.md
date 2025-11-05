@@ -371,6 +371,179 @@ nn_distances = cell.nearest_neighbor_distances()
 print(f"Mean NN distance: {nn_distances.mean():.2f}")
 ```
 
+#### Case study: accessibility autocorrelation in mESCs
+
+To reproduce the spatial statistics walkthrough from `Cell3D_usage.ipynb`, batch-load a panel of high-coverage mouse embryonic stem cells, annotate them with accessibility, chromatin tracing, and RNA counts, and then compute autocorrelation/cross-correlation curves in parallel:
+
+```python
+import concurrent.futures
+import multiprocessing
+import numpy as np
+import pandas as pd
+import tqdm
+from functools import partial
+```
+
+```python
+metadata = (
+    pd.read_csv("/zliu_ssd/CHARM/CHARM_mesc/data/metadata/metadata.tsv", sep="\t")
+    .query("`5k` < 2")
+    .sample(100, random_state=42)
+)
+
+rnag1 = pd.read_csv(
+    "/zliu_ssd/CHARM/CHARM_mesc/data/RNAmats/counts.gene.genome1.format.tsv.gz",
+    sep="\t",
+)
+rnag2 = pd.read_csv(
+    "/zliu_ssd/CHARM/CHARM_mesc/data/RNAmats/counts.gene.genome2.format.tsv.gz",
+    sep="\t",
+)
+genes = pd.read_csv(
+    "/share/Data/public/ref_genome/mouse_ref/M23/raw_data/gene.bed",
+    sep="\t",
+    header=None,
+    names=["chrom", "start", "end", "id", "gene", "strand"],
+)
+
+
+def load_cell(cellname, resolution=5_000):
+    cell = Cell3D(
+        cellname=cellname,
+        resolution=int(resolution),
+        tdg_path=f"/zliu_ssd/CHARM/CHARM_mesc/data/tdg/{cellname}.5k.3dg.gz",
+    )
+    cell.add_bed_data(
+        path=f"/zliu_ssd/CHARM/CHARM_mesc/data/fragments/atac_frags/{cellname}.atac.frag.bed.gz",
+        column_name="atac",
+        keep_3prime=True,
+        type="allelic_resolved",
+    )
+    cell.tdg["atac_random"] = cell.tdg["atac"].sample(frac=1, random_state=42).values
+    cell.add_bed_data(
+        path=f"/zliu_ssd/CHARM/CHARM_mesc/data/fragments/ct_frags/{cellname}.ct.frag.bed.gz",
+        column_name="ct",
+        keep_3prime=True,
+        type="allelic_resolved",
+    )
+    cell.calc_radial_position(if_rank=True)
+    cell.add_RNA_data(rnag1=rnag1, rnag2=rnag2, genes=genes, column_name="rna")
+    cell.add_chrom_length(
+        chrom_length_path="/share/Data/public/ref_genome/mouse_ref/M23/raw_data/chr.dip.len"
+    )
+    return cell
+
+
+with concurrent.futures.ProcessPoolExecutor(
+    max_workers=50, mp_context=multiprocessing.get_context("fork")
+) as executor:
+    cells = list(
+        tqdm.tqdm(
+            executor.map(load_cell, metadata["cellname"], [5_000] * len(metadata)),
+            total=len(metadata),
+        )
+    )
+```
+
+Autocorrelation curves distinguish biologically structured accessibility from a shuffled control, while cross-correlation highlights coordination between accessibility, chromatin tracing, and RNA counts:
+
+```python
+def calc_spatial_autocorr(cell, query, count_name=None):
+    df = cell.get_data().query(query).copy()
+    if count_name is not None:
+        df[count_name] = df[count_name].astype(int)
+        points = np.repeat(df[["x", "y", "z"]].values, df[count_name].values, axis=0)
+    else:
+        points = df[["x", "y", "z"]].values.copy()
+
+    if points.shape[0] > 5_000:
+        points = points[np.random.choice(points.shape[0], 5_000, replace=False), :]
+        return spatialstat.spatial_autocorr_3d(points, dr=0.5, max_dist=10, Nsim=4)[0]
+    return np.array([np.nan] * 20)
+
+
+def post_process_cor(autocorr):
+    autocorr = np.array(autocorr)
+    autocorr[np.isinf(autocorr)] = np.nan
+    means = np.nanmean(autocorr, axis=0)
+    stderr = np.nanstd(autocorr, axis=0) / np.sqrt(
+        np.sum(~np.isnan(autocorr), axis=0)
+    )
+    return means, stderr
+```
+
+```python
+with concurrent.futures.ProcessPoolExecutor(
+    max_workers=50, mp_context=multiprocessing.get_context("fork")
+) as executor:
+    cor_atac = list(
+        tqdm.tqdm(
+            executor.map(
+                partial(calc_spatial_autocorr, query="atac > 0", count_name="atac"),
+                cells,
+            ),
+            total=len(cells),
+        )
+    )
+    cor_atac_random = list(
+        tqdm.tqdm(
+            executor.map(
+                partial(calc_spatial_autocorr, query="atac_random > 0", count_name=None),
+                cells,
+            ),
+            total=len(cells),
+        )
+    )
+
+means_atac, stderr_atac = post_process_cor(cor_atac)
+means_atac_random, stderr_atac_random = post_process_cor(cor_atac_random)
+```
+
+```python
+def calc_spatial_crosscorr(cell, query1, query2):
+    df = cell.get_data()
+    points1 = df.query(query1)[["x", "y", "z"]].values
+    points2 = df.query(query2)[["x", "y", "z"]].values
+
+    if points1.shape[0] > 5_000:
+        points1 = points1[np.random.choice(points1.shape[0], 5_000, replace=False), :]
+    if points2.shape[0] > 5_000:
+        points2 = points2[np.random.choice(points2.shape[0], 5_000, replace=False), :]
+
+    return spatialstat.spatial_crosscorr_3d(points1, points2, dr=1, max_dist=10, Nsim=4)[0]
+```
+
+```python
+with concurrent.futures.ProcessPoolExecutor(
+    max_workers=50, mp_context=multiprocessing.get_context("fork")
+) as executor:
+    atac_vs_rna = list(
+        tqdm.tqdm(
+            executor.map(
+                partial(calc_spatial_crosscorr, query1="atac > 0", query2="rna > 0"),
+                cells,
+            ),
+            total=len(cells),
+        )
+    )
+    me3_vs_rna = list(
+        tqdm.tqdm(
+            executor.map(
+                partial(calc_spatial_crosscorr, query1="ct > 0", query2="rna > 0"),
+                cells,
+            ),
+            total=len(cells),
+        )
+    )
+
+means_atac_rna, stderr_atac_rna = post_process_cor(atac_vs_rna)
+means_me3_rna, stderr_me3_rna = post_process_cor(me3_vs_rna)
+```
+
+![Accessibility spatial autocorrelation](figures/spatial_autocorr_atac_mesc.pdf)
+
+![Accessibility/RNA cross-correlation](figures/spatial_crosscorr_atac_rna_me3_rna_mesc.pdf)
+
 ## 🏗️ Structure Analysis
 
 ### Basic Structure Parameters
@@ -480,6 +653,81 @@ fig = cell.plot_3d(
 )
 fig.show()
 ```
+
+#### Example: P9016 single-cell view
+
+The `Cell3D_usage.ipynb` notebook demonstrates an end-to-end workflow for rendering a mouse embryonic stem cell (`P9016`) at 200 kb resolution. The helper below assembles the `Cell3D` object with matched ATAC/CT fragments and chromosome lengths so that downstream visualizations have the expected annotations:
+
+```python
+import matplotlib.pyplot as plt
+
+def load_cell(cellname, resolution=200_000):
+    cell = Cell3D(
+        cellname=cellname,
+        resolution=int(resolution),
+        tdg_path=f"/zliu_ssd/CHARM/CHARM_mesc/data/tdg/{cellname}.200k.3dg.gz",
+    )
+    cell.add_bed_data(
+        path=f"/zliu_ssd/CHARM/CHARM_mesc/data/fragments/atac_frags/{cellname}.atac.frag.bed.gz",
+        column_name="atac",
+        keep_3prime=True,
+        type="allelic_resolved",
+    )
+    cell.add_bed_data(
+        path=f"/zliu_ssd/CHARM/CHARM_mesc/data/fragments/ct_frags/{cellname}.ct.frag.bed.gz",
+        column_name="ct",
+        keep_3prime=True,
+        type="allelic_resolved",
+    )
+    cell.add_chrom_length(
+        chrom_length_path="/share/Data/public/ref_genome/mouse_ref/M23/raw_data/chr.dip.len"
+    )
+    return cell
+
+cell = load_cell("P9016")
+cell.plot3D(figsize=(5, 5), color_map="tab20", point_size=10)
+plt.savefig(
+    "CHARMtools.wiki/figures/P9016.200k.Cell3D.jpg",
+    bbox_inches="tight",
+)
+```
+
+![P9016 200 kb structure](figures/P9016.200k.Cell3D.jpg)
+
+You can focus on a specific haplotype and color by accessibility counts by passing `genome_coord` and `feature` arguments:
+
+```python
+cell.plot3D(
+    genome_coord="chr1a",
+    figsize=(5, 5),
+    color_map="Reds",
+    point_size=10,
+    feature="atac",
+)
+plt.savefig(
+    "CHARMtools.wiki/figures/P9016.200k.Cell3D.chr1a.atac.jpg",
+    bbox_inches="tight",
+)
+```
+
+![P9016 chr1a accessibility](figures/P9016.200k.Cell3D.chr1a.atac.jpg)
+
+Export the same structure as a CIF file for UCSF ChimeraX and apply the recommended styling commands from the notebook to match the publication-quality snapshot:
+
+```python
+cell.write_cif("P9016.200k.cif", factor_b="atac")
+```
+
+ChimeraX console:
+
+```
+show cartoons
+set bgColor white
+color bychain
+lighting soft
+```
+
+![ChimeraX rendering](figures/chimerax_vis.jpg)
 
 ### 2D Analysis Plots
 
@@ -800,7 +1048,7 @@ cell.validate_features()
 
 ### Best Practices
 
-1. **Use appropriate resolution** - 40kb for most analyses, 10kb for detailed studies
+1. **Use appropriate resolution** 200kb for chromosomal level analysis, 5kb for detailed studies
 2. **Enable disk storage** for large datasets (>100MB)
 3. **Build spatial indices** before repeated spatial queries
 4. **Validate data** after loading and feature addition
