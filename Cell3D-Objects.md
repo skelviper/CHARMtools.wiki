@@ -129,14 +129,14 @@ print(f"Number of points: {len(cell)}")
 print(f"Storage mode: {'Disk' if cell.on_disk else 'Memory'}")
 
 # Chromosomes and ranges
-chromosomes = cell.chromosomes()
+chromosomes = cell.chromosomes
 print(f"Chromosomes: {chromosomes}")
 
-ranges = cell.coordinate_ranges()
+ranges = cell.coordinate_ranges
 print(f"Coordinate ranges: {ranges}")
 
 # Center of mass
-com = cell.center_of_mass()
+com = cell.center_of_mass
 print(f"Center of mass: {com}")
 ```
 
@@ -301,84 +301,17 @@ enrichment = cell.feature_enrichment_in_clusters(
 
 ```python
 # Pairwise distances
-distances = cell.calculate_distances(metric="euclidean")
+distances = cell.calc_distance_matrix(genome_coord = "chr1a:10000000-20000000")
 print(f"Distance matrix shape: {distances.shape}")
 
 # Distances to center
-radial_dist = cell.radial_distances()
+radial_dist = cell..calc_radial_position(returnValue=True)
 print(f"Mean radial distance: {radial_dist.mean():.2f}")
-
-# Distances between chromosomes
-inter_chrom_dist = cell.inter_chromosome_distances()
-print(f"Inter-chromosome distances calculated")
 ```
 
-### Clustering
+### Case study: accessibility autocorrelation in mESCs
 
-```python
-# K-means clustering
-kmeans_labels = cell.cluster_points(
-    n_clusters=5,
-    method="kmeans",
-    features=None  # Use coordinates only
-)
-
-# Hierarchical clustering
-hier_labels = cell.cluster_points(
-    n_clusters=5,
-    method="hierarchical",
-    linkage="ward",
-    metric="euclidean"
-)
-
-# Feature-based clustering
-feature_labels = cell.cluster_points(
-    n_clusters=3,
-    method="kmeans",
-    features=["H3K4me3_peaks", "H3K27ac_signal"]
-)
-
-# Add cluster labels as features
-cell.add_cluster_feature(kmeans_labels, "spatial_clusters")
-cell.add_cluster_feature(hier_labels, "hierarchical_clusters")
-```
-
-### Neighborhood Analysis
-
-```python
-# Build spatial index
-cell.build_kdtree()
-
-# Find K-nearest neighbors
-neighbors = cell.find_knn(k=10)
-print(f"Neighbors shape: {neighbors.shape}")
-
-# Calculate local density
-density = cell.calculate_density(k=10, method="knn")
-print(f"Mean density: {density.mean():.3f}")
-
-# Find neighbors within radius
-radius_neighbors = cell.find_neighbors_radius(radius=2.0)
-```
-
-### Spatial Statistics
-
-```python
-# Spatial autocorrelation
-autocorr = cell.spatial_autocorrelation("H3K4me3_peaks")
-print(f"Spatial autocorrelation: {autocorr:.3f}")
-
-# Ripley's K function
-ripley_k = cell.ripleys_k_function(distances=np.linspace(0.5, 5.0, 10))
-
-# Nearest neighbor distances
-nn_distances = cell.nearest_neighbor_distances()
-print(f"Mean NN distance: {nn_distances.mean():.2f}")
-```
-
-#### Case study: accessibility autocorrelation in mESCs
-
-To reproduce the spatial statistics walkthrough from `Cell3D_usage.ipynb`, batch-load a panel of high-coverage mouse embryonic stem cells, annotate them with accessibility, chromatin tracing, and RNA counts, and then compute autocorrelation/cross-correlation curves in parallel:
+To reproduce the spatial statistics from CHARM, batch-load a panel of high-coverage mouse embryonic stem cells, annotate them with accessibility, histone modifications, and RNA counts, and then compute autocorrelation/cross-correlation curves in parallel:
 
 ```python
 import concurrent.futures
