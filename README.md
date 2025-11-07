@@ -16,18 +16,17 @@ This directory contains comprehensive documentation for CHARMtools, a Python pac
 5. **[Data-Preprocessing.md](Data-Preprocessing.md)** - Data cleaning and preprocessing tools
 6. **[Utilities.md](Utilities.md)** - Utility functions and helper tools
 7. **[Analysis-Tools.md](Analysis-Tools.md)** - Analysis modules and functions
-8. **[Visualization.md](Visualization.md)** - Plotting and visualization capabilities
+8. **[Visualization.md](Visualization.md)** - Plotting capabilities implemented in `cell3d_visualization`
 
 ### Interface Documentation
 
 9. **[Command-Line-Interface.md](Command-Line-Interface.md)** - CLI tools and usage
-10. **[API_DOCUMENTATION.md](API_DOCUMENTATION.md)** - FastAPI web interface
-11. **[Troubleshooting.md](Troubleshooting.md)** - Common issues and solutions
+10. **[Troubleshooting.md](Troubleshooting.md)** - Common issues and solutions
 
 ### Navigation
 
-12. **[_Sidebar.md](_Sidebar.md)** - GitHub Wiki sidebar navigation
-13. **[README.md](README.md)** - This file
+11. **[_Sidebar.md](_Sidebar.md)** - GitHub Wiki sidebar navigation
+12. **[README.md](README.md)** - This file
 
 ## Using with GitHub Wiki
 
@@ -70,11 +69,10 @@ This directory contains comprehensive documentation for CHARMtools, a Python pac
 
 ### Comprehensive Coverage
 
-- **Installation**: Multiple installation methods and troubleshooting
-- **Tutorials**: Step-by-step guides for common tasks
-- **API Reference**: Complete function and class documentation
-- **Examples**: Practical code examples and workflows
-- **Troubleshooting**: Solutions to common problems
+- **Installation**: Environment preparation and `PYTHONPATH` configuration
+- **Quick Start**: Minimal workflow covering Cell3D imports, features, and visualization
+- **Module Guides**: Overviews for preprocessing, utilities, analysis, and visualization
+- **Troubleshooting**: Solutions to common import and runtime issues
 
 ### User-Friendly Design
 
@@ -159,7 +157,6 @@ docs/
 ├── Analysis-Tools.md           # Analysis modules
 ├── Visualization.md            # Visualization tools
 ├── Command-Line-Interface.md   # CLI documentation
-├── API_DOCUMENTATION.md        # FastAPI interface
 └── Troubleshooting.md          # Problem solving
 ```
 
@@ -197,7 +194,7 @@ docs/
 ## Quick Start for Documentation Users
 
 1. **New Users**: Start with [Home.md](Home.md) → [Installation-Guide.md](Installation-Guide.md) → [Quick-Start.md](Quick-Start.md)
-2. **Developers**: Focus on [Cell3D-Objects.md](Cell3D-Objects.md) and [API_DOCUMENTATION.md](API_DOCUMENTATION.md)
+2. **Developers**: Focus on [Cell3D-Objects.md](Cell3D-Objects.md) and [Analysis-Tools.md](Analysis-Tools.md)
 3. **System Administrators**: Review [Installation-Guide.md](Installation-Guide.md) and [Command-Line-Interface.md](Command-Line-Interface.md)
 4. **Troubleshooting**: Check [Troubleshooting.md](Troubleshooting.md) for common issues
 

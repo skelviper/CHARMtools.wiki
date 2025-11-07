@@ -8,10 +8,9 @@
 ## Core Components
 - [🧬 Cell3D Objects](Cell3D-Objects)
 - [🔧 Utilities](Utilities)
-- [🌐 API Documentation](API_DOCUMENTATION)
-
-## Data Processing
 - [🧹 Data Preprocessing](Data-Preprocessing)
+
+## Analysis & Visualization
 - [📊 Analysis Tools](Analysis-Tools)
 - [📈 Visualization](Visualization)
 
@@ -24,8 +23,8 @@
 ### Quick Links
 - [Installation](Installation-Guide#installation)
 - [Basic Usage](Quick-Start#basic-usage)
-- [API Reference](API_DOCUMENTATION#api-endpoints)
-- [Examples](Quick-Start#examples)
+- [Cell3D API](Cell3D-Objects#overview)
+- [Preprocessing CLI](Command-Line-Interface#available-commands)
 
 ### Support
 - [Common Issues](Troubleshooting#common-issues)

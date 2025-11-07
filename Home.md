@@ -12,24 +12,19 @@ Welcome to the CHARMtools documentation! CHARMtools is a comprehensive toolkit d
 This documentation is organized into several sections to help you get started and make the most of CHARMtools:
 
 ### Getting Started
-- **[Installation Guide](Installation-Guide)** - Complete installation instructions and requirements
-- **[Quick Start](Quick-Start)** - Get up and running with CHARMtools in minutes
-- **[Tutorial](Tutorial)** - Step-by-step tutorials for common workflows
+- **[Installation Guide](Installation-Guide)** – Environment setup and repository layout
+- **[Quick Start](Quick-Start)** – Hands-on walkthrough with the current codebase
 
 ### Core Modules
-- **[Cell3D Objects](Cell3D-Objects)** - Working with 3D chromatin structure data
-- **[Data Preprocessing](Data-Preprocessing)** - Clean and prepare your Hi-C data
-- **[Analysis Tools](Analysis-Tools)** - Statistical analysis and computational methods
-- **[Utilities](Utilities)** - Helper functions and I/O operations
+- **[Cell3D Objects](Cell3D-Objects)** – Anatomy of the Cell3D and MultiCell3D classes
+- **[Data Preprocessing](Data-Preprocessing)** – Clean and reformat `.pairs`/`.3dg` inputs
+- **[Analysis Tools](Analysis-Tools)** – Scripts available under `analysis/`
+- **[Utilities](Utilities)** – File I/O helpers and other support code
 
-### Advanced Topics
-- **[API Reference](API-Reference)** - Complete API documentation
-- **[Command Line Interface](Command-Line-Interface)** - Using CHARMtools from the command line
-- **[Examples](Examples)** - Real-world usage examples and case studies
-
-### Development
-- **[Contributing](Contributing)** - How to contribute to CHARMtools
-- **[Development Guide](Development-Guide)** - Setting up development environment
+### Interface & Troubleshooting
+- **[Command Line Interface](Command-Line-Interface)** – Running preprocessing commands
+- **[Visualization](Visualization)** – Plots currently implemented in `cell3d_visualization`
+- **[Troubleshooting](Troubleshooting)** – Common runtime and environment issues
 
 ## ✨ Key Features
 
@@ -66,17 +61,15 @@ This documentation is organized into several sections to help you get started an
 
 ## 🚀 Quick Navigation
 
-| I want to... | Go to... |
-|--------------|----------|
-| Install CHARMtools | [Installation Guide](Installation-Guide) |
-| Learn the basics | [Quick Start](Quick-Start) |
-| Work with 3D structures | [Cell3D Objects](Cell3D-Objects) |
-| Preprocess Hi-C data | [Data Preprocessing](Data-Preprocessing) |
-| Perform statistical analysis | [Analysis Tools](Analysis-Tools) |
-| Use command-line tools | [Command Line Interface](Command-Line-Interface) |
-| Find specific functions | [API Reference](API-Reference) |
-| See real examples | [Examples](Examples) |
-| Contribute to the project | [Contributing](Contributing) |
+| I want to… | Go to… |
+|------------|--------|
+| Install or update CHARMtools | [Installation Guide](Installation-Guide) |
+| Follow a minimal workflow | [Quick Start](Quick-Start) |
+| Inspect Cell3D / MultiCell3D APIs | [Cell3D Objects](Cell3D-Objects) |
+| Run preprocessing scripts | [Command Line Interface](Command-Line-Interface) |
+| Understand included analyses | [Analysis Tools](Analysis-Tools) |
+| Look up helper utilities | [Utilities](Utilities) |
+| Troubleshoot failures | [Troubleshooting](Troubleshooting) |
 
 ## 📋 System Requirements
 
@@ -91,7 +84,7 @@ This documentation is organized into several sections to help you get started an
 If you need help or have questions:
 
 1. **Check the documentation** - Most common questions are answered here
-2. **Browse examples** - See [Examples](Examples) for real-world usage
+2. **Browse examples** - Use the code blocks in [Quick Start](Quick-Start) or [Analysis Tools](Analysis-Tools)
 3. **Search issues** - Check [GitHub Issues](https://github.com/skelviper/CHARMtools/issues)
 4. **Ask questions** - Open a new issue or discussion
 5. **Contact us** - Email: skelviper@hotmail.com

@@ -1,219 +1,168 @@
 # Data Preprocessing
 
-The `charm_preprocess` module provides essential tools for cleaning and preprocessing 3D chromatin structure data before analysis. These tools ensure data quality and prepare datasets for downstream analysis with CHARMtools.
+All preprocessing scripts live under `CHARMtools/charm_preprocess/` and are exposed through the command-line entry points `CHARMtools.py` (legacy) and `cli.py` (extended). This page documents the commands that exist in the repository today and the options they actually parse.
 
-## Overview
+> ℹ️ Before running any command, export `PYTHONPATH` as shown in the [Installation Guide](Installation-Guide) so both `CHARMtools` and `utils` import correctly.
 
-Data preprocessing is a critical step in 3D chromatin analysis that involves:
-- Removing artifacts and noise from contact data
-- Filtering promiscuous contacts
-- Converting between different data formats
-- Quality control and validation
+## 1. Choosing an entry point
 
-## Available Tools
+| Command | Entry point | Notes |
+|---------|-------------|-------|
+| `clean_leg`, `clean_splicing`, `clean_isolated`, `sep_clean`, `clean3` | `python CHARMtools.py …` | Works without importing the `obj` module, so it avoids heavy visualization dependencies. |
+| `tdg2pairs`, `tdg2cif` | `python -m CHARMtools.cli …` | Requires both `CHARMtools` and `utils` on `PYTHONPATH` because it loads the object model. |
 
-### 1. Promiscuous Contact Cleaning (`clean_leg.py`)
+Run `python CHARMtools.py --help` or `python -m CHARMtools.cli --help` to list the available sub-commands.
 
-**Purpose**: Removes promiscuous contacts using Tan's phantom leg method to eliminate artifacts from over-represented genomic loci.
+## 2. Command reference
 
-**Input**:
-- `.pairs` file in 4DN standard format
-- Maximum distance threshold (default: varies)
-- Maximum count threshold (default: varies)
-- Number of threads for parallel processing
+### 2.1 `clean_leg`
 
-**Output**:
-- Cleaned `.pairs` file with promiscuous contacts removed
+Remove promiscuous contacts using Tan's phantom leg method.
 
-**Usage**:
 ```bash
-python -m CHARMtools.charm_preprocess.clean_leg \
-    --input input.pairs.gz \
-    --output cleaned.pairs.gz \
-    --max-distance 1000 \
-    --max-count 10 \
-    --threads 8
+python CHARMtools.py clean_leg \
+    -t 8 \
+    -d 1000 \
+    -n 15 \
+    -o sample.cleaned.pairs.gz \
+    raw_contacts.pairs.gz
 ```
 
-**Key Features**:
-- Multi-threaded processing for large datasets
-- Configurable distance and count thresholds
-- Memory-efficient processing
-- Preserves original data format
+| Option | Description |
+|--------|-------------|
+| `-t/--thread` | Number of worker processes (default 4). |
+| `-d/--distance` | Maximum distance (bp) when searching for adjacent legs (default 1000). |
+| `-n/--count` | Maximum number of legs allowed within the distance (default 15). |
+| `-o/--output` | Output `.pairs(.gz)` file (required). |
 
-### 2. Splicing Artifact Removal (`clean_splicing.py`)
+Input and output follow the 4DN `.pairs` specification; gzip files are supported.
 
-**Purpose**: Removes contacts that may result from RNA splicing artifacts by filtering contacts within exonic regions.
+### 2.2 `clean_splicing`
 
-**Input**:
-- `.pairs` file in 4DN standard format
-- GTF annotation file (GENCODE/ENSEMBL format)
-- Number of threads for parallel processing
+Filter contacts that overlap annotated exons to remove splicing artifacts.
 
-**Output**:
-- Cleaned `.pairs` file with splicing artifacts removed
-
-**Usage**:
 ```bash
-python -m CHARMtools.charm_preprocess.clean_splicing \
-    --input input.pairs.gz \
-    --gtf annotations.gtf \
-    --output cleaned.pairs.gz \
-    --threads 8
+python CHARMtools.py clean_splicing \
+    -r gencode.vM32.annotation.gtf \
+    -t 8 \
+    -o sample.no_splicing.pairs.gz \
+    raw_contacts.pairs.gz
 ```
 
-**Key Features**:
-- GTF-based exon annotation parsing
-- Interval-based efficient searching
-- Support for multiple genome assemblies
-- Special handling for rabbit genome
+| Option | Description |
+|--------|-------------|
+| `-r/--reference` | Annotation GTF file (required). |
+| `-t/--thread` | Number of worker processes (default 4). |
+| `-o/--output` | Output `.pairs(.gz)` file (required). |
 
-### 3. Format Conversion (`tdg2pairs.py`)
+### 2.3 `clean_isolated`
 
-**Purpose**: Converts 3D genome structure files (.3dg) to contact pairs format (.pairs) using spatial proximity.
+Remove isolated contacts based on the L-0.5 distance.
 
-**Input**:
-- `.3dg` file containing 3D coordinates
-- Distance threshold for contact definition
-
-**Output**:
-- `.pairs` file with contacts derived from 3D proximity
-
-**Usage**:
 ```bash
-python -m CHARMtools.charm_preprocess.tdg2pairs \
-    --input structure.3dg \
-    --output contacts.pairs \
-    --distance 3
+python CHARMtools.py clean_isolated \
+    -t 6 \
+    -m 5 \
+    -d 10000000 \
+    -o sample.no_isolated.pairs.gz \
+    raw_contacts.pairs.gz
 ```
 
-**Key Features**:
-- KD-tree based efficient spatial querying
-- Configurable distance thresholds
-- Phase information preservation
-- Automatic coordinate sorting
+| Option | Description |
+|--------|-------------|
+| `-t/--thread` | Number of worker processes (default 4). |
+| `-m/--dense` | Minimum number of contacts within the neighborhood (default 5). |
+| `-d/--distance` | L-0.5 distance window in bp (default 10,000,000). |
+| `-o/--output` | Output `.pairs(.gz)` file (required). |
 
-### 4. Format Conversion (`tdg2cif.py`)
+### 2.4 `sep_clean`
 
-**Purpose**: Converts 3D genome structure files to CIF format for structural visualization.
+Split phased contacts, append `(mat)/(pat)` labels, and run `clean_isolated` again. Produces both `.dip.pairs` and Hickit-friendly `.pairs`.
 
-**Input**:
-- `.3dg` file containing 3D coordinates
-
-**Output**:
-- `.cif` file compatible with molecular visualization software
-
-**Usage**:
 ```bash
-python -m CHARMtools.charm_preprocess.tdg2cif \
-    --input structure.3dg \
-    --output structure.cif
+python CHARMtools.py sep_clean \
+    -n 8 \
+    -m 5 \
+    -d 10000000 \
+    -o1 sample.dip.pairs.gz \
+    -o2 sample.hickit.pairs.gz \
+    raw_contacts_with_phasing.pairs.gz
 ```
 
-### 5. Additional Cleaning Tools
+| Option | Description |
+|--------|-------------|
+| `-n/--num_thread` | Worker count (string argument, default `"4"`). |
+| `-m/--dense` | Same meaning as in `clean_isolated`. |
+| `-d/--distance` | Same meaning as in `clean_isolated`. |
+| `-o1/--output1` | Output path for the diploid (`chr(mat)` style) pairs file. |
+| `-o2/--output2` | Output path for the Hickit-compatible pairs file. |
 
-#### Isolated Contact Removal (`clean_isolated.py`)
-**Purpose**: Removes isolated contacts that may represent noise or artifacts.
+### 2.5 `clean3`
 
-#### General Cleaning (`clean3.py`)
-**Purpose**: Comprehensive cleaning pipeline combining multiple filtering steps.
+Trim 3D particles that are poorly supported by contact legs.
 
-#### Separation-based Cleaning (`sep_clean.py`)
-**Purpose**: Filters contacts based on genomic separation criteria.
-
-## Data Formats
-
-### Input Formats
-
-#### .pairs Format (4DN Standard)
-```
-# Standard 4DN pairs format
-# columns: readID chr1 pos1 chr2 pos2 strand1 strand2 [phase0 phase1]
-read1    chr1    1000000    chr1    1500000    +    -    0    1
-read2    chr2    2000000    chr3    3000000    +    +    1    0
+```bash
+python CHARMtools.py clean3 \
+    -i structure.3dg \
+    -r sample.cleaned.pairs.gz \
+    -o structure.cleaned.3dg \
+    -q 0.06 \
+    -d 500000
 ```
 
-#### .3dg Format
+| Option | Description |
+|--------|-------------|
+| `-i/--input` | Input `.3dg`/`.xyz` file (required). |
+| `-r/--reference` | Reference `.pairs(.gz)` file (required). |
+| `-o/--output` | Output `.3dg` file (required). |
+| `-q/--quantile` | Quantile threshold for removing particles (default stored as `0.06`, but the parser currently casts it to `int`, so only `0` or `1` take effect). |
+| `-d/--distance` | Maximum genomic distance (bp) between a contact leg and a bead (default 500,000). |
+
+> ⚠️ Because the argparse definition uses `type=int`, any fraction smaller than 1 is coerced to `0`. Adjust the script or pass `1` to remove the top 100 % of beads if you need different behavior.
+
+### 2.6 `tdg2pairs` (extended CLI only)
+
+Convert a `.3dg` structure into contact pairs using 3D proximity.
+
+```bash
+python -m CHARMtools.cli tdg2pairs \
+    -i structure.3dg \
+    -o structure.derived.pairs \
+    -d 3
 ```
-# 3D genome structure format
-# columns: chr pos x y z
-chr1_pat    1000000    10.5    20.3    15.7
-chr1_mat    1000000    12.1    18.9    16.2
+
+| Option | Description |
+|--------|-------------|
+| `-i/--input` | Input `.3dg` file (required). |
+| `-o/--output` | Output `.pairs` path (required). |
+| `-d/--distance` | Maximum Euclidean distance in 3D space to call a contact (default 3). |
+
+### 2.7 `tdg2cif` (extended CLI only)
+
+Generate a CIF file for molecular viewers.
+
+```bash
+python -m CHARMtools.cli tdg2cif \
+    -i structure.3dg \
+    -o structure.cif \
+    -f factors.tsv \
+    -g 1000000 \
+    -e 1.0
 ```
 
-#### GTF Format
-```
-# Gene annotation format
-chr1    HAVANA    exon    1000    2000    .    +    .    gene_id "ENSG00000000001.1";
-```
+| Option | Description |
+|--------|-------------|
+| `-i/--input` | Input `.3dg` file (required). |
+| `-o/--output` | Output `.cif` file (required). |
+| `-f/--factorB` | Optional CSV/TSV with B-factors. |
+| `-g/--maxGap` | Maximum genomic gap (bp) for connecting two bins (default 1,000,000). |
+| `-e/--expansion` | Scale structure coordinates by this factor (default 1.0). |
 
-### Output Formats
+## 3. Tips and caveats
 
-All preprocessing tools maintain compatibility with downstream CHARMtools analysis modules by preserving standard formats and metadata.
+- All commands read and write files in the current working directory. Run them from `CHARMtools/` so that relative imports such as `from utils.CHARMio import …` resolve.
+- The scripts expect standard 4DN `.pairs` files with comment headers; metadata is stored in `DataFrame.attrs`.
+- `pybedtools`, `numpy`, `pandas`, `scipy`, and `cooltools` need to be installed before running most preprocessing steps.
+- When chaining commands, keep an eye on disk space—`clean_leg`, `clean_isolated`, and `sep_clean` materialize full copies of the input file.
 
-## Best Practices
-
-### 1. Processing Order
-1. **Format Conversion**: Convert raw data to standard formats first
-2. **Quality Control**: Apply basic filtering and validation
-3. **Artifact Removal**: Remove promiscuous contacts and splicing artifacts
-4. **Final Validation**: Verify data integrity before analysis
-
-### 2. Parameter Selection
-- **Distance Thresholds**: Adjust based on resolution and biological context
-- **Count Thresholds**: Balance between noise removal and data retention
-- **Thread Count**: Optimize based on available computational resources
-
-### 3. Quality Control
-- Monitor filtering statistics to ensure reasonable data retention
-- Validate output formats before downstream analysis
-- Keep logs of all preprocessing steps for reproducibility
-
-## Performance Considerations
-
-### Memory Usage
-- Large datasets may require chunked processing
-- Monitor memory usage during multi-threaded operations
-- Consider using disk-based processing for very large files
-
-### Computational Requirements
-- Multi-threading significantly improves performance
-- KD-tree operations are memory-intensive but fast
-- GTF parsing and indexing require substantial initial overhead
-
-## Troubleshooting
-
-### Common Issues
-
-1. **Memory Errors**
-   - Reduce thread count
-   - Process data in smaller chunks
-   - Increase available system memory
-
-2. **Format Errors**
-   - Verify input file formats
-   - Check for proper compression (gzip)
-   - Validate column structures
-
-3. **Performance Issues**
-   - Optimize thread count for your system
-   - Use SSD storage for temporary files
-   - Monitor system resources during processing
-
-### Getting Help
-
-For additional support:
-- Check the [Troubleshooting Guide](Troubleshooting.md)
-- Review example workflows in [Quick Start](Quick-Start.md)
-- Contact the development team for specific issues
-
-## Next Steps
-
-After preprocessing your data:
-1. Load cleaned data into [Cell3D Objects](Cell3D-Objects.md)
-2. Explore [Analysis Tools](Analysis-Tools.md) for downstream analysis
-3. Use [Visualization](Visualization.md) tools for data exploration
-
----
-
-*For more information about CHARMtools, visit the [Home](Home.md) page or check the [Installation Guide](Installation-Guide.md).*
+For troubleshooting runtime errors (e.g., `ModuleNotFoundError` or `ImportError`), see the [Troubleshooting](Troubleshooting) page.
