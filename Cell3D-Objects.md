@@ -125,12 +125,13 @@ Key capabilities reside in:
 
 ## 11. Example: Visualization workflow (from `Cell3D_usage.ipynb`)
 
-The notebook `Cell3D_usage.ipynb` in the repository demonstrates an end-to-end visualization flow that combines distance matrices, 3D scatter plots, and CIF export. The code below assumes you already created a `Cell3D` object named `cell` with accessibility counts in the `atac` column.
+The notebook `Cell3D_usage.ipynb` demonstrates a sequence of plots. Each block below contains exactly one code snippet followed by the rendered figure saved under `CHARMtools.wiki/figures/`.
+
+### a. Distance matrix (chr1a:10–20 Mb, 200 kb bins)
 
 ```python
 import matplotlib.pyplot as plt
 
-# 1. Distance matrix for chr1a:10–20 Mb (200 kb bins)
 mat = cell.calc_distance_matrix(genome_coord="chr1a:10000000-20000000")
 plt.imshow(mat, cmap="Reds_r")
 plt.colorbar(label="3D distance (p.r.)")
@@ -138,12 +139,22 @@ plt.title("Contact matrix for chr1a:10Mb-20Mb")
 plt.xlabel("Genomic Position (200 kb bins)")
 plt.ylabel("Genomic Position (200 kb bins)")
 plt.savefig("CHARMtools.wiki/figures/contact_matrix_chr1a_10Mb_20Mb.jpg", bbox_inches="tight")
+```
 
-# 2. Whole-cell 3D view
+![chr1a distance matrix](figures/contact_matrix_chr1a_10Mb_20Mb.jpg)
+
+### b. Whole-cell 3D view
+
+```python
 cell.plot3D(figsize=(5, 5), color_map="tab20", point_size=10)
 plt.savefig("CHARMtools.wiki/figures/P9016.200k.Cell3D.jpg", bbox_inches="tight")
+```
 
-# 3. Chromosome-specific view colored by accessibility
+![Whole-cell 3D view](figures/P9016.200k.Cell3D.jpg)
+
+### c. Chromosome 1a colored by accessibility
+
+```python
 cell.plot3D(
     genome_coord="chr1a",
     feature="atac",
@@ -151,22 +162,27 @@ cell.plot3D(
     color_map="Reds",
     point_size=10,
 )
-plt.savefig(
-    "CHARMtools.wiki/figures/P9016.200k.Cell3D.chr1a.atac.jpg",
-    bbox_inches="tight",
-)
+plt.savefig("CHARMtools.wiki/figures/P9016.200k.Cell3D.chr1a.atac.jpg", bbox_inches="tight")
+```
 
-# 4. Export to CIF for ChimeraX
+![chr1a colored by accessibility](figures/P9016.200k.Cell3D.chr1a.atac.jpg)
+
+### d. CIF export and ChimeraX rendering
+
+```python
 cell.write_cif(output_path="P9016.200k.cif", factor_b="atac")
 ```
 
-Resulting figures stored under `CHARMtools.wiki/figures/`:
+After loading the CIF file into ChimeraX, run:
 
-![chr1a distance matrix](figures/contact_matrix_chr1a_10Mb_20Mb.jpg)
-![Whole-cell 3D view](figures/P9016.200k.Cell3D.jpg)
-![chr1a colored by accessibility](figures/P9016.200k.Cell3D.chr1a.atac.jpg)
+```
+show cartoons
+set bgColor white
+color bychain
+lighting soft
+```
 
-For ChimeraX visualization, the notebook suggests running (after loading `P9016.200k.cif`): `show cartoons`, `set bgColor white`, `color bychain`, `lighting soft`.
+![ChimeraX rendering](figures/chimerax_vis.jpg)
 
 ## 12. Example: Spatial auto/cross-correlation
 
@@ -309,8 +325,8 @@ plt.savefig(
 )
 ```
 
-![Spatial autocorrelation](figures/spatial_autocorr_atac_mesc.pdf)
-![Spatial cross-correlation](figures/spatial_crosscorr_atac_rna_me3_rna_mesc.pdf)
+![Spatial autocorrelation](figures/spatial_autocorr_atac_mesc.jpg)
+![Spatial cross-correlation](figures/spatial_crosscorr_atac_rna_me3_rna_mesc.jpg)
 
 ---
 

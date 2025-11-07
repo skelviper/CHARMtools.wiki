@@ -61,10 +61,27 @@ The analysis module includes tools for:
 - Spatial clustering analysis
 - Distance distribution analysis
 - Neighborhood enrichment
-- Spatial correlation metrics
+- Spatial correlation metrics (auto- and cross-correlation)
 
-**Input**: 3D coordinates, genomic annotations
+**Input**: 3D coordinates, genomic annotations  
 **Output**: Statistical measures, clustering results, correlation matrices
+
+The `spatialstat` module powers the accessibility autocorrelation (`spatial_autocorr_3d`) and cross-correlation (`spatial_crosscorr_3d`) calculations used in the `Cell3D_usage.ipynb` notebook. A typical workflow:
+
+```python
+from CHARMtools.analysis import spatialstat
+
+# Autocorrelation on accessibility-positive beads
+g_r = spatialstat.spatial_autocorr_3d(points, dr=0.5, max_dist=10, Nsim=4)[0]
+
+# Cross-correlation between accessibility and RNA-positive beads
+c_r = spatialstat.spatial_crosscorr_3d(points_accessibility, points_rna, dr=1, max_dist=10, Nsim=4)[0]
+```
+
+Batch-processing helpers and the resulting figures are documented in [Cell3D Objects §12](Cell3D-Objects#12-example-spatial-autocross-correlation), which also links to the rendered plots:
+
+![Spatial autocorrelation example](figures/spatial_autocorr_atac_mesc.jpg)
+![Spatial cross-correlation example](figures/spatial_crosscorr_atac_rna_me3_rna_mesc.jpg)
 
 ### 5. Single-Cell A/B Compartments (scAB.py)
 

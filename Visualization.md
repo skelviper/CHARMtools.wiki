@@ -26,6 +26,11 @@ fig, ax = cell.plot3D(
 - Set `feature=None` to color each bead by chromosome.
 - `smooth=True` triggers trilinear interpolation plus Gaussian smoothing on the selected feature.
 
+Example outputs generated in `Cell3D_usage.ipynb`:
+
+![Whole-cell 3D view](figures/P9016.200k.Cell3D.jpg)
+![Chromosome 1a colored by accessibility](figures/P9016.200k.Cell3D.chr1a.atac.jpg)
+
 ## 2. Distance matrices (`plot_distance_matrix`)
 
 ```python
@@ -40,6 +45,8 @@ fig, ax = cell.plot_distance_matrix(
 
 - Accepts any metric supported by `scipy.spatial.distance.pdist`.
 - Works on the in-memory TDG table; call `cell.to_memory()` first if the data lives on disk.
+
+![Distance matrix example (chr1a:10–20 Mb, 200 kb bins)](figures/contact_matrix_chr1a_10Mb_20Mb.jpg)
 
 ## 3. Feature distributions (`plot_feature_distribution`)
 
