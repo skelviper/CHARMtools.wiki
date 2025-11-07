@@ -66,9 +66,10 @@ The analysis module includes tools for:
 **Input**: 3D coordinates, genomic annotations  
 **Output**: Statistical measures, clustering results, correlation matrices
 
-The `spatialstat` module powers the accessibility autocorrelation (`spatial_autocorr_3d`) and cross-correlation (`spatial_crosscorr_3d`) calculations used in the `Cell3D_usage.ipynb` notebook. A typical workflow:
+The `spatialstat` module powers both accessibility autocorrelation (`spatial_autocorr_3d`) and cross-correlation (`spatial_crosscorr_3d`) analyses. Typical usage:
 
 ```python
+import matplotlib.pyplot as plt
 from CHARMtools.analysis import spatialstat
 
 # Autocorrelation on accessibility-positive beads
@@ -78,7 +79,83 @@ g_r = spatialstat.spatial_autocorr_3d(points, dr=0.5, max_dist=10, Nsim=4)[0]
 c_r = spatialstat.spatial_crosscorr_3d(points_accessibility, points_rna, dr=1, max_dist=10, Nsim=4)[0]
 ```
 
-Batch-processing helpers and the resulting figures are documented in [Cell3D Objects §12](Cell3D-Objects#12-example-spatial-autocross-correlation), which also links to the rendered plots:
+A practical batched workflow:
+
+```python
+import numpy as np
+import concurrent.futures
+import multiprocessing
+from functools import partial
+from CHARMtools.analysis import spatialstat
+
+def _calc_spatial_autocorr(cell, query, count_name=None):
+    np.random.seed(42)
+    df = cell.get_data().query(query).copy()
+    if count_name is not None:
+        df[count_name] = df[count_name].astype(int)
+        points = np.repeat(df[["x", "y", "z"]].values, df[count_name].values, axis=0)
+    else:
+        points = df[["x", "y", "z"]].values.copy()
+    if points.shape[0] > 5000:
+        points = points[np.random.choice(points.shape[0], 5000, replace=False), :]
+        return spatialstat.spatial_autocorr_3d(points, dr=0.5, max_dist=10, Nsim=4)[0]
+    return np.array([np.nan] * 20)
+
+def _calc_spatial_crosscorr(cell, query1, query2):
+    np.random.seed(42)
+    df = cell.get_data()
+    points1 = df.query(query1)[["x", "y", "z"]].values.copy()
+    points2 = df.query(query2)[["x", "y", "z"]].values.copy()
+    if points1.shape[0] > 5000:
+        points1 = points1[np.random.choice(points1.shape[0], 5000, replace=False), :]
+    if points2.shape[0] > 5000:
+        points2 = points2[np.random.choice(points2.shape[0], 5000, replace=False), :]
+    return spatialstat.spatial_crosscorr_3d(points1, points2, dr=1, max_dist=10, Nsim=4)[0]
+
+def _post_process_cor(values):
+    values = np.array(values, dtype=float)
+    values[np.isinf(values)] = np.nan
+    means = np.nanmean(values, axis=0)
+    stderr = np.nanstd(values, axis=0) / np.sqrt(np.sum(~np.isnan(values), axis=0))
+    return means, stderr
+
+with concurrent.futures.ProcessPoolExecutor(
+    max_workers=50, mp_context=multiprocessing.get_context("fork")
+) as executor:
+    cor_atac = list(executor.map(partial(_calc_spatial_autocorr, query="atac > 0", count_name="atac"), cells))
+    cor_atac_random = list(executor.map(partial(_calc_spatial_autocorr, query="atac_random > 0"), cells))
+
+means_atac, stderr_atac = _post_process_cor(cor_atac)
+means_atac_random, stderr_atac_random = _post_process_cor(cor_atac_random)
+
+with concurrent.futures.ProcessPoolExecutor(
+    max_workers=50, mp_context=multiprocessing.get_context("fork")
+) as executor:
+    atac_vs_rna = list(executor.map(partial(_calc_spatial_crosscorr, query1="atac > 0", query2="rna > 0"), cells))
+    me3_vs_rna = list(executor.map(partial(_calc_spatial_crosscorr, query1="ct > 0", query2="rna > 0"), cells))
+
+means_atac_rna, stderr_atac_rna = _post_process_cor(atac_vs_rna)
+means_me3_rna, stderr_me3_rna = _post_process_cor(me3_vs_rna)
+
+r_auto = np.arange(0.25, 10, 0.5)
+r_cross = np.arange(0.5, 10, 1)
+
+plt.figure(figsize=(4, 4))
+plt.errorbar(r_auto[2:], means_atac[2:], yerr=stderr_atac[2:], label="ATAC", fmt="-o")
+plt.errorbar(r_auto[2:], means_atac_random[2:], yerr=stderr_atac_random[2:], label="ATAC shuffle", fmt="-o")
+plt.axhline(y=1, color="black", linestyle="--")
+plt.xlabel("Distance (p.r.)")
+plt.ylabel("G(r)")
+plt.savefig("CHARMtools.wiki/figures/spatial_autocorr_atac_mesc.jpg", bbox_inches="tight")
+
+plt.figure(figsize=(4, 4))
+plt.errorbar(r_cross[1:], means_atac_rna[1:], yerr=stderr_atac_rna[1:], label="ATAC vs RNA", fmt="-o")
+plt.errorbar(r_cross[1:], means_me3_rna[1:], yerr=stderr_me3_rna[1:], label="CT vs RNA", fmt="-o")
+plt.axhline(y=1, color="black", linestyle="--")
+plt.xlabel("Distance (p.r.)")
+plt.ylabel("C(r)")
+plt.savefig("CHARMtools.wiki/figures/spatial_crosscorr_atac_rna_me3_rna_mesc.jpg", bbox_inches="tight")
+```
 
 ![Spatial autocorrelation example](figures/spatial_autocorr_atac_mesc.jpg)
 ![Spatial cross-correlation example](figures/spatial_crosscorr_atac_rna_me3_rna_mesc.jpg)

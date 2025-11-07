@@ -9,26 +9,46 @@ This page documents the functions that actually exist in those files.
 
 ## 1. 3D structure plots (`Cell3DVisualization.plot3D`)
 
+General usage:
+
 ```python
 fig, ax = cell.plot3D(
-    feature="H3K4me3",        # color by feature column or None for chromosome-based colors
-    genome_coord="chr1a",     # optional chromosome filter
+    feature="H3K4me3",
+    genome_coord=None,
     smooth=False,
     color_map="viridis",
-    point_size=30,
+    point_size=20,
     alpha=0.7,
-    title="chr1a structure",
-    save_path=None
+    title="3D structure",
 )
 ```
 
 - Returns `(fig, ax)`; the figure is generated via `matplotlib`.
 - Set `feature=None` to color each bead by chromosome.
-- `smooth=True` triggers trilinear interpolation plus Gaussian smoothing on the selected feature.
+- Provide `genome_coord` to focus on one chromosome/region.
 
-Example outputs generated in `Cell3D_usage.ipynb`:
+### Example: whole-cell view
+
+```python
+cell.plot3D(figsize=(5, 5), color_map="tab20", point_size=10)
+plt.savefig("CHARMtools.wiki/figures/P9016.200k.Cell3D.jpg", bbox_inches="tight")
+```
 
 ![Whole-cell 3D view](figures/P9016.200k.Cell3D.jpg)
+
+### Example: chromosome 1a colored by accessibility
+
+```python
+cell.plot3D(
+    genome_coord="chr1a",
+    feature="atac",
+    figsize=(5, 5),
+    color_map="Reds",
+    point_size=10,
+)
+plt.savefig("CHARMtools.wiki/figures/P9016.200k.Cell3D.chr1a.atac.jpg", bbox_inches="tight")
+```
+
 ![Chromosome 1a colored by accessibility](figures/P9016.200k.Cell3D.chr1a.atac.jpg)
 
 ## 2. Distance matrices (`plot_distance_matrix`)
@@ -45,6 +65,18 @@ fig, ax = cell.plot_distance_matrix(
 
 - Accepts any metric supported by `scipy.spatial.distance.pdist`.
 - Works on the in-memory TDG table; call `cell.to_memory()` first if the data lives on disk.
+
+### Example: chr1a 10–20 Mb (200 kb bins)
+
+```python
+mat = cell.calc_distance_matrix(genome_coord="chr1a:10000000-20000000")
+plt.imshow(mat, cmap="Reds_r")
+plt.colorbar(label="3D distance (p.r.)")
+plt.title("Contact matrix for chr1a:10Mb-20Mb")
+plt.xlabel("Genomic Position (200 kb bins)")
+plt.ylabel("Genomic Position (200 kb bins)")
+plt.savefig("CHARMtools.wiki/figures/contact_matrix_chr1a_10Mb_20Mb.jpg", bbox_inches="tight")
+```
 
 ![Distance matrix example (chr1a:10–20 Mb, 200 kb bins)](figures/contact_matrix_chr1a_10Mb_20Mb.jpg)
 
@@ -130,7 +162,26 @@ ax.set_title("Allele-specific structure")
 fig.savefig("structure.png", dpi=300, bbox_inches="tight")
 ```
 
-## 8. Dependencies
+## 8. CIF export and ChimeraX rendering
+
+`Cell3DIO.write_cif` converts a bead table into a CIF file for molecular viewers:
+
+```python
+cell.write_cif(output_path="P9016.200k.cif", factor_b="atac")
+```
+
+After loading the CIF into ChimeraX, a simple styling recipe:
+
+```
+show cartoons
+set bgColor white
+color bychain
+lighting soft
+```
+
+![ChimeraX rendering](figures/chimerax_vis.jpg)
+
+## 9. Dependencies
 
 - `matplotlib` (required)
 - `seaborn` (used by `plot_distance_matrix`)
