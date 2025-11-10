@@ -37,10 +37,11 @@ cell.get_info()
 ### From a `.3dg` file
 
 ```python
-from CHARMtools.utils.CHARMio import parse_3dg
-
-tdg = parse_3dg("path/to/cell.3dg", sorting=True)
-cell = Cell3D(cellname="cell01", resolution=10_000, tdg_path=tdg.reset_index())
+cell = Cell3D(
+    cellname=cellname,
+    resolution=int(resolution),
+    tdg_path="/path/to/demo.3dg.gz",
+)
 ```
 
 ## 2. Inspect basic properties
